@@ -12,8 +12,10 @@ for pattern in ".env" ".git/" "gradle/wrapper/" ".claude/hooks/" ".claude/settin
   [[ "$FILE_PATH" == *"$pattern"* ]] && block "$pattern"
 done
 
-if [[ "$FILE_PATH" == *"db/migration/"* && -e "$FILE_PATH" ]]; then
-  block "existing migration; add a new one instead"
-fi
+for dir in "db/migration/" "prisma/migrations/" "drizzle/" "migrations/"; do
+  if [[ "$FILE_PATH" == *"$dir"* && -e "$FILE_PATH" ]]; then
+    block "existing migration; add a new one instead"
+  fi
+done
 
 exit 0
