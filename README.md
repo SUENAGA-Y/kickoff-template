@@ -20,6 +20,7 @@ Run `/kickoff` in Claude Code from the parent directory.
 - `CLAUDE.md`: project rules and orchestration for Claude
 - `AGENTS.md`: review policy for Codex
 - `.claude/settings.json`: permissions and hooks
+- `.claude/review-schema.json`: output format for Codex reviews
 - `.claude/hooks/`: enforcement scripts
 - `.claude/agents/`: planner, implementer, reviewer, researcher
 - `docs/`: requirements, decisions, specs, tasks
@@ -29,7 +30,8 @@ Run `/kickoff` in Claude Code from the parent directory.
 | Hook | Event | Effect |
 |---|---|---|
 | main-no-edit | PreToolUse | Main session cannot edit outside `docs/` |
-| protect-files | PreToolUse | Blocks edits to secrets, migrations, hooks, settings |
+| main-no-bash-write | PreToolUse (Bash) | Main session cannot modify files through Bash |
+| protect-files | PreToolUse | Blocks edits to secrets, applied migrations, hooks, settings |
 | check-comments | PostToolUse | Flags TODO/FIXME and commented-out code |
 | check-tests | PostToolUse | Flags disabled tests |
 | quality-gate | SubagentStop (implementer) | Implementer cannot finish until `make check` passes |

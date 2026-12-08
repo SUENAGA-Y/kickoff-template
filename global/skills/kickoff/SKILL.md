@@ -28,6 +28,8 @@ rm -rf .git global README.md
 - Other stacks: use the official generator, then set `make check` to run
   format check, lint, type check, and tests in one command.
 - Ask before adding any library the user did not name.
+- If the test runner needs a "pass with no tests" option for the empty skeleton,
+  note in the report that the first task must add a real test and remove that option.
 
 ## 4. Fill placeholders
 Replace in `CLAUDE.md` and `docs/requirements.md`:

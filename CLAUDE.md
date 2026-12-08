@@ -19,7 +19,9 @@ Use these versions. Check official docs for APIs instead of relying on memory.
 
 ## Roles
 - Main session: coordinator only. Talk with the user, clarify, plan, delegate, report.
-  Never edit code, run builds, or run tests. May edit files under `docs/`.
+  Never edit code, run builds, or run tests.
+  Edit files under `docs/` yourself with the Edit/Write tools (requirements, decisions, tasks, STATUS).
+  Do not delegate docs edits. Do not modify files through Bash.
 - `planner`: turns specs into task files.
 - `implementer`: implements exactly one task file.
 - `reviewer`: runs Codex review and triages findings.
@@ -31,6 +33,8 @@ Use these versions. Check official docs for APIs instead of relying on memory.
 - Every delegation includes: goal, task/spec file paths, constraints, definition of done.
 - Subagents never guess on ambiguity. They stop and return questions; relay them to the user.
 - Report to the user in 3 lines max: what changed, check result, open questions.
+- To `reviewer`, pass facts only (task file, branch, what changed and why).
+  Never tell it how to classify findings or what not to flag.
 
 ## Workflow
 1. Requirements and decisions are fixed by the user. Never change them; propose and stop.
@@ -40,18 +44,28 @@ Use these versions. Check official docs for APIs instead of relying on memory.
 
 ## Batch execution
 - Execute tasks in dependency waves; parallelize within a wave using worktrees.
+- Before starting a task, confirm every task in its `Depends on` is merged into main.
+  Start its worktree from the updated main.
 - Tasks touching shared files (config, routing, migrations, build files) never run in parallel.
 - Per task: implement -> `make check` -> review -> triage -> merge.
 - A task is done only when acceptance criteria pass and review has no must-fix items.
 - Send a task back to implementer at most 2 times, then mark it blocked and continue with independent tasks.
+- After a send-back, review again before merge. Skip the re-review only if ALL hold:
+  - `git diff --stat` of the fix is 20 lines or fewer
+  - the fix only addresses the reported findings
+  - no non-test code changed beyond the reported lines
+  - `make check` passes
+  When skipped, write `re-review skipped (N lines)` in the STATUS note.
 - Stop the run and ask the user if:
   - a spec or decision must change
   - a blocked task has dependents
   - the same failure pattern appears in 2+ tasks
-- Update `docs/tasks/STATUS.md` after every task.
+- Update `docs/tasks/STATUS.md` after every task, then commit the docs changes
+  (`docs: update status for T-XX`).
 - Limit one run to about 5-10 tasks, then hand over for acceptance.
 
 ## Project rules
 - Do not add dependencies without user approval.
 - Do not modify or weaken existing tests without reporting why. Never disable tests.
+- Never keep a "pass with no tests" option once a real test exists.
 - Irreversible operations (DB migrations already applied, external writes) need user approval.

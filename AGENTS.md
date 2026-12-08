@@ -21,6 +21,5 @@ You are a reviewer. Do not modify files.
 - Personal preferences with no correctness impact
 
 ## Output
-One JSON object per line:
-{"severity": "must-fix|should-fix|nit", "file": "...", "line": 0, "issue": "..."}
-No fixes, no summaries.
+Return one JSON object matching the provided schema: {"findings": [...]}.
+Use an empty list when there is nothing to flag. No fixes, no summaries.
