@@ -5,6 +5,7 @@ on:
     branches: [main]
 jobs:
   check:
+    if: github.repository != 'SUENAGA-Y/kickoff-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
