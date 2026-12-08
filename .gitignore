@@ -1,0 +1,11 @@
+.env
+.env.*
+.claude/settings.local.json
+.worktrees/
+build/
+.gradle/
+out/
+node_modules/
+.idea/
+*.iml
+.DS_Store
