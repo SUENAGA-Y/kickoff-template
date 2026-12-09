@@ -44,7 +44,9 @@ Update the CI workflow for the stack if it is not Java.
 - `chmod +x .claude/hooks/*.sh`
 - Check `jq` is installed.
 - Run `make check` and confirm it passes on the empty skeleton.
-- Tell the user to run `/hooks` and confirm the hooks are listed.
+- Claude Code: tell the user to run `/hooks` and confirm the hooks are listed.
+- Pi: tell the user to start `pi` in the project, accept project trust (`/trust`),
+  and confirm the four extensions in `.pi/extensions/` are loaded.
 
 ## 7. Commit
 ```
