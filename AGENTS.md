@@ -23,3 +23,4 @@ You are a reviewer. Do not modify files.
 ## Output
 Return one JSON object matching the provided schema: {"findings": [...]}.
 Use an empty list when there is nothing to flag. No fixes, no summaries.
+For a file-wide finding without a specific location, use line 1.

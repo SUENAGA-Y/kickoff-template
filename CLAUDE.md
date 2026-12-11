@@ -22,7 +22,7 @@ Use these versions. Check official docs for APIs instead of relying on memory.
   Never edit code, run builds, or run tests.
   Edit files under `docs/` yourself with the Edit/Write tools (requirements, decisions, tasks, STATUS).
   Do not delegate docs edits. Do not modify files through Bash.
-- `planner`: turns specs into task files.
+- `planner`: reads specs and returns task drafts and dependency waves for the main session to record.
 - `implementer`: implements exactly one task file.
 - `reviewer`: runs Codex review and triages findings.
 - `researcher`: read-only investigation.
@@ -33,7 +33,7 @@ Use these versions. Check official docs for APIs instead of relying on memory.
 - Every delegation includes: goal, task/spec file paths, constraints, definition of done.
 - Subagents never guess on ambiguity. They stop and return questions; relay them to the user.
 - Report to the user in 3 lines max: what changed, check result, open questions.
-- To `reviewer`, pass facts only (task file, branch, what changed and why).
+- To `reviewer`, pass facts only (task/spec files, task worktree, current `origin/main` SHA, what changed and why).
   Never tell it how to classify findings or what not to flag.
 
 ## Workflow
@@ -44,24 +44,23 @@ Use these versions. Check official docs for APIs instead of relying on memory.
 
 ## Batch execution
 - Execute tasks in dependency waves; parallelize within a wave using worktrees.
-- Before starting a task, confirm every task in its `Depends on` is merged into main.
-  Start its worktree from the updated main.
+- Merge approved specs and task files through a docs-only PR before starting their implementation.
+  If no GitHub remote is configured, ask the user to publish it before starting a batch.
+- Before starting a task, fetch `origin/main` and confirm its task/spec files and every task in its `Depends on` are merged there.
+  Start its worktree from that updated base.
 - Tasks touching shared files (config, routing, migrations, build files) never run in parallel.
-- Per task: implement -> `make check` -> review -> triage -> merge.
-- A task is done only when acceptance criteria pass and review has no must-fix items.
+- Per task: implement -> local `make check` -> Codex review and triage -> PR -> required CI `check` -> merge.
+- Merge only through a PR, with acceptance criteria met, reviewer verdict `approve` for the current PR head SHA,
+  and the required GitHub Actions `check` passing. If the head changes, review it again.
+  Do not merge when CI is missing or failing, or branch protection has not been set up. If review is
+  unavailable, mark the task blocked; do not send it back as an implementation failure.
 - Send a task back to implementer at most 2 times, then mark it blocked and continue with independent tasks.
-- After a send-back, review again before merge. Skip the re-review only if ALL hold:
-  - `git diff --stat` of the fix is 20 lines or fewer
-  - the fix only addresses the reported findings
-  - no non-test code changed beyond the reported lines
-  - `make check` passes
-  When skipped, write `re-review skipped (N lines)` in the STATUS note.
 - Stop the run and ask the user if:
   - a spec or decision must change
   - a blocked task has dependents
   - the same failure pattern appears in 2+ tasks
-- Update `docs/tasks/STATUS.md` after every task, then commit the docs changes
-  (`docs: update status for T-XX`).
+- Update `docs/tasks/STATUS.md` after every task. Commit status updates on a docs branch
+  and publish them through a docs-only PR, not a direct push to `main`.
 - Limit one run to about 5-10 tasks, then hand over for acceptance.
 
 ## Project rules

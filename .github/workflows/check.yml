@@ -3,14 +3,20 @@ on:
   pull_request:
   push:
     branches: [main]
+permissions:
+  contents: read
+
 jobs:
+  template-smoke:
+    if: github.repository == 'SUENAGA-Y/kickoff-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash template-tests/smoke.sh
   check:
     if: github.repository != 'SUENAGA-Y/kickoff-template'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
+      # During kickoff, add the chosen stack's toolchain and dependency setup here.
       - run: make check

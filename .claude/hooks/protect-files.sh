@@ -8,7 +8,7 @@ block() {
   exit 2
 }
 
-for pattern in ".env" ".git/" "gradle/wrapper/" ".claude/hooks/" ".claude/settings.json"; do
+for pattern in ".env" ".git/" ".claude/hooks/" ".claude/settings.json"; do
   [[ "$FILE_PATH" == *"$pattern"* ]] && block "$pattern"
 done
 
